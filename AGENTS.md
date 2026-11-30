@@ -31,9 +31,10 @@ skill 不在这里开发。开发、孵化、跨项目经验、安装清单和�
 | 本仓自己的 `scripts/`、`.github/`、`.claude-plugin/`、`chatgpt/`、README、`AGENTS.md`、`CLAUDE.md` | draft PR → 作者之外的另一个 agent 独立审查 → CI 通过 → 用户同意 → 合并 |
 
 - 不在这里直接改 skill：下一次发布会覆盖掉。
-- 改了 skill 照样要按 semver 加 `manifest.json` 版本，并在「更新记录」加一行，这一步在私有仓做。`built_from` 的版本号由源头仓定。
+- 改 skill 的会话只在私有仓的「更新记录」加一行；`manifest.json` 的版本号由维护会话每周发版时按 semver 统一升。`built_from` 的版本号由源头仓定。
 - 公开新 skill：私有仓 lock 里改成 `"public": true`；公开前审查正文、资源和许可；在本仓 `.claude-plugin/marketplace.json` 把它放进一个插件包（`validate.mjs` 会查）。
 - 发布脚本只开 PR，不合并、不打 tag。合并和打 tag 要等用户同意。
+- `main` 的规则集：只能走 PR、CI `validate` 必须过、只许 squash 合并、禁强推和删除；合并后自动删分支。除了发布 PR 和上表最后一行的本仓文件，不在这里开分支（skill 一律先在私有仓孵化）。
 - 发布由 skill 维护会话做（在 Claude 里就是管理会话）。对别的 agent 的改动有不同意见，在私有仓开带 `feedback` 标签的 issue。项目会话可以在私有仓改进 skill、记经验，按私有仓规则直接推私有仓 `main`；不改本仓和安装出来的副本，不负责审查和发布。
 
 **让审查快一点**：GitHub Copilot 可以设成自动审查每个 PR（仓库 ruleset 里的「自动请求 Copilot 代码审查」，或 Copilot 的代码审查设置）。由用户在 GitHub 上打开，agent 不改仓库设置。
