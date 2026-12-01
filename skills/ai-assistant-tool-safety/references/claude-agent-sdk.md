@@ -40,6 +40,7 @@ const session = query({
 
 ③ **`allowedTools` 里的工具不经过 `canUseTool`**
 - 放进 `allowedTools` 的工具根本走不到 `canUseTool`。要在某一轮临时禁掉工具（比如这一轮在处理外来内容），得在 `PreToolUse` hook 里拒绝。用户自己加的 MCP 服务器也一样。
+- **用 `PreToolUse` hook 限制读取范围时（`claude -p --settings` 里的 hooks 也一样）：** ① hook 进程崩了、或退出码不是 0 / 2，工具照常执行——守门用的 hook 自己出错要 `exit 2`（拒绝），不能默认放行；② 任何一条分支回 `permissionDecision: "allow"`（比如改写路径换缩略图）都会跳过 `allowedTools` 的检查，所以路径检查要放在每个 allow 之前；③ 不带路径的 `Read`/`Glob`/`Grep` 能读整台电脑，要在 hook 里判：先 `realpath` 解开链接和盘符别名、Windows 上转小写再比前缀，拒掉 `\server\…`、`\?\…`、单个 `\` 开头、`X:相对` 这些写法；Glob 的 `pattern`、Grep 的 `glob` 里带绝对路径或 `..` 也当越界。拒绝时回一句模型看得懂的原因（能读哪些地方、要什么就让用户放进来）。（2026-11-29，ArtLoom `app/chat-hook.mjs`，原来 `::full` 改写分支不经检查就 allow，能读任意文件）
 - 用户加的 MCP 服务器的工具不放进 `allowedTools`，让它们走 `canUseTool` → 界面确认。
 
 ④ **宿主环境变量**

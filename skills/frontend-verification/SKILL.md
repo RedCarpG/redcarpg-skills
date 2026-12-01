@@ -9,7 +9,7 @@ description: 改完网页界面（CSS、布局、响应式、深色模式、动�
 
 ## 流程
 
-1. **选工具。** 优先用 Claude Code 自带的浏览器预览（`preview_start`、`read_page`、截图、`resize_window` 的 mobile 预设、`colorScheme`）。覆盖不到时用无头 Chrome：预览面板被隐藏（rAF 不跑，截图会骗人）、批量截多个视口/主题/语言、要先进入某个状态再截、要拿 DOM 或文字、看打印、只有一个 HTML 文件。
+1. **选工具。** 优先用 Claude Code 自带的浏览器预览（`preview_start`、`read_page`、截图、`resize_window` 的 mobile 预设、`colorScheme`）。覆盖不到时用无头 Chrome：预览面板被隐藏（`tabs_context` 会说 hidden；rAF 不跑，截图会骗人）、批量截多个视口/主题/语言、要先进入某个状态再截、要拿 DOM 或文字、看打印、只有一个 HTML 文件。
 2. **截。** 拿不准用 `scripts/shot.mjs`（真实时间、精确视口）；只要一行命令、不依赖 Node 时用 `scripts/shot.sh`（虚拟时间，rAF 不跑）。
    ```bash
    S=<这个 skill 的目录>/scripts
@@ -18,7 +18,7 @@ description: 改完网页界面（CSS、布局、响应式、深色模式、动�
    ```
    PowerShell 里直接 `node` 调 `shot.mjs`，不要用那里的 `bash` 跑 `shot.sh`（可能是 WSL 的）。
 3. **读脚本打印的那一行**（实际尺寸、`innerWidth`、`scrollWidth`、配色、语言），确认截到的是你以为的环境；再自己看一遍图，确认不是白屏或加载中。
-4. **过核对清单**：桌面 1440×900、手机 375 宽（看横向溢出）、英文、繁體（如有）、深色和浅色、打印。不适用的写明「不适用」，不要静默跳过。
+4. **过核对清单**：桌面 1440×900、手机 375 宽（看横向溢出）、英文、繁體（如有）、深色和浅色、打印。不适用的写明「不适用」，不要静默跳过。视口 × 配色 × 语言一次截完用 `node $S/matrix.mjs URL 输出目录 --langs en-US,zh-TW -- --wait 2500`，表里标出溢出和环境不对的（有就退出码 1）；表只证明环境对，图还要自己看。
 5. **交证据**：截图或读出的 DOM/文字（贴具体数值），给完整路径；写清覆盖了什么、没覆盖什么；改动之后再截；临时测试页和产物清掉，`git status` 只剩真正的改动。
 
 ## 硬规则（常见的假阳性）
@@ -40,9 +40,9 @@ description: 改完网页界面（CSS、布局、响应式、深色模式、动�
 | 字体像宋体、不显示，按 `document.fonts` 状态分流 | `references/fonts.md` |
 | 数据核对、vitest 排除和写法、负载下不稳定的测试、`textContent`、`page.click` 等页面测试的坑 | `references/tests-and-data.md` |
 | `[hidden]` 露出来、手机页被撑宽、深色盖掉禁用态、弹窗回车或 close 不来 | `references/css-dom-pitfalls.md` |
-| 量对比度、按钮宽度、拖动区；改前改后的像素对比 | `references/measure-dont-eyeball.md` |
+| 量对比度、按钮宽度、拖动区；改前改后的像素对比；页面卡时量重画和强制排版 | `references/measure-dont-eyeball.md` |
 | WebGL、显卡或 swiftshader、量画一帧多久、第一次画卡几百毫秒、量内存 | `references/gpu-and-webgl.md` |
-| 核对清单每项怎么截、批量截的循环、取证要求 | `references/checklist.md` |
+| 核对清单每项怎么截（含打印）、`matrix.mjs` 批量截、取证要求 | `references/checklist.md` |
 | 完整来源、改法、更早的更新记录 | `references/maintenance.md` |
 
 录动画对比 GIF（假时钟逐帧）用 `animation-capture`。
@@ -51,9 +51,8 @@ description: 改完网页界面（CSS、布局、响应式、深色模式、动�
 
 - **来源：** [ChroniQ](https://github.com/RedCarpG/ChroniQ)（PWA，2026-11）反复做截图验证的经验，lessons 文件 [`lessons/frontend-verification.md`](https://github.com/RedCarpG/redcarpg-skills-private/blob/main/lessons/frontend-verification.md)；坑和 `shot.mjs` 在 Chrome 157 / Windows 11 上实测。细节见 `references/maintenance.md`。
 - **源头：** [RedCarpG/redcarpg-skills-private](https://github.com/RedCarpG/redcarpg-skills-private) 的 `skills/frontend-verification/`，每周发版到 [RedCarpG/redcarpg-skills](https://github.com/RedCarpG/redcarpg-skills)。各 agent 的 skills 目录、公开仓、claude.ai 上的都是副本，不要直接改。
-- **怎么改：** 改了脚本，用 `assets/probe.html` 重跑（`shot.sh`、`shot.mjs` 各一次，看 `innerWidth`、配色、rAF 次数）；改了坑或做法同步 lessons；发版时 `manifest.json` 升版本；下面加一行更新记录。
-- **更新记录：**（更早的完整记录见 `references/maintenance.md`）
-  - 2026-11-24 · skill 管理会话 · 1.1.0，收进 11-20 之后的 25 条经验：新增 `css-dom-pitfalls.md`、`measure-dont-eyeball.md`、`gpu-and-webgl.md`，`headless-chrome.md`、`tests-and-data.md`、`checklist.md` 补坑（来源多为 cirra-game-qiping、xhs-creator、style-recipes）
-  - 2026-11-20 · skill 管理会话 · description 收短，正文细节移到 references/，SKILL.md 只留流程和索引（省 token）
-  - 2026-11-12：1.0.0，搬进 redcarpg-skills 公开发布。
-  - 2026-11-10，ChroniQ：初版（`shot.sh`、`shot.mjs`、`raf-shim.js`、`probe.html`）；并入字体排查和整页截图空白两条。
+- **怎么改：** 改了脚本，按 `references/maintenance.md` 用 `assets/probe.html` 重跑；改了坑或做法同步 lessons；发版时 `manifest.json` 升版本；下面加一行更新记录。
+- **更新记录：**（更早的记录见 `references/maintenance.md`）
+  - 2026-11-30 · skill 管理会话（移植 11-20 云端分支） · 加 `scripts/matrix.mjs`（视口×配色×语言批量截并标出溢出、环境不对；补了地址打不开时先退出）；checklist.md 的手写循环换成它
+  - 2026-11-30（Cirra）：`headless-chrome.md`「无头截图的做法」加第 9、10 条：项目自己写的截图脚本收成一个保证关浏览器的 `withBrowser`；假宿主对不认识的命令要警告，并加测试对命令名单（cirra-deskpet PR #120、#121）
+  - 2026-11-29（cirra-game-qiping）：`tests-and-data.md` 加「Linux 没设 `LANG` 时无头 Chromium 把中文下载文件名改成 `download`」

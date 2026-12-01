@@ -1,15 +1,8 @@
 # 用对照用例检查、念错了怎么查
 
-原 SKILL.md 两节，2026-11-20 移来。脚本在 `scripts/check-tn.mjs`，用例在 `references/golden-cases.json`。
-
 ## 用对照用例检查
 
-`references/golden-cases.json` 有 115 条整段用例和 24 条流式用例，都是原项目验收过的念法。`scripts/check-tn.mjs` 拿它们测你的实现：
-
-```bash
-node scripts/check-tn.mjs ./my-tn.mjs                  # 模块导出 normalize(text) 和（可选）createStream()
-node scripts/check-tn.mjs ./my-tn.mjs --only 号码      # 只看某一组
-```
+`references/golden-cases.json` 有 115 条整段用例和 24 条流式用例，都是原项目验收过的念法。`scripts/check-tn.mjs` 拿它们测你的实现，命令见 SKILL.md 硬规则 4。
 
 - 比较时忽略空白和常见标点，只比念法。带 `note` 的用例是「参考」，只报出来不算失败。
 - 新写 TN 时把它当验收线；改规则时跑一遍，防止改好一处、坏了另一处。

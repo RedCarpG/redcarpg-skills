@@ -28,14 +28,15 @@ description: 做「桌面壳 + 网页前端 + 后台进程（sidecar）」的桌
 | 要做的事 | 读 |
 |---|---|
 | 新项目定结构、加架构测试和 lint、开工清单 | `references/architecture-rules.md`，再看 `references/testing.md` 第 1 节 |
+| 查一个已有项目的接线 | `node scripts/check-wiring.mjs <项目根>`：「有问题」是确定的错，「要人看」对着项目的名单判断 |
 | 写新功能（文件夹怎么分、接线怎么写、修接线 bug） | `references/architecture-rules.md` 第 2 节 |
 | 透明窗口要点得穿、角色身上要点得到 | `references/click-through.md`，代码在 `references/code/` |
-| 存数据文件、从旧位置搬数据 | `references/storage.md`，代码在 `references/code/` |
+| 存数据文件、坏了 / 新版本 / 读不了怎么办、下架存档里的东西、从旧位置搬数据 | `references/storage.md`，代码在 `references/code/` |
 | 写进程级测试、测打包后的版本 | `references/testing.md` |
 | 做插件系统、把内置功能搬成插件 | `references/plugin-host.md` |
 | 碰到怪事：sidecar 改了不生效、两边卡死、菜单闪、自动播放没声音 | `references/pitfalls.md` |
 
-**硬规则（细节和理由见 `references/architecture-rules.md`）：** 引用方向（前端只引 shared，shared 是纯的）、Rust 命令四处对齐、数据只走 `dataPath()` + `JsonStore`、文件长度上限只许往下调、不许漏接的 Promise 和漏分支的 `switch`。破例写在明面上，不为了让测试过把规则改松。
+**硬规则**七条连同理由和破例的办法，在 `references/architecture-rules.md` 第 1 节，动手写代码前先看。
 
 ## 来源与维护
 
@@ -47,9 +48,10 @@ description: 做「桌面壳 + 网页前端 + 后台进程（sidecar）」的桌
 - **怎么改：**
   - 在私人仓 `skills/tauri-sidecar-desktop/` 改，直接推 `main`（见私人仓 `AGENTS.md`）；发版时由维护会话升 `manifest.json` 版本、发到公开仓。先看上面三个 lessons 文件有没有新条目可以收进来。
   - 改了 `references/code/` 里的 TS 文件，至少用 `npx tsc --noEmit --strict` 过一遍。
+  - 改了 `scripts/check-wiring.mjs`，对 Cirra（cirra-deskpet）跑应全「通过」、行数那项只列它架构测试名单里的文件；对一个故意改坏的小样例跑五项都要报。
   - Tauri 大版本升级后，对一遍 `set_ignore_cursor_events`、capabilities、sidecar 的写法。
   - 某条做法在别的项目上被推翻了，就改掉它，并在更新记录里写明。
-- **更新记录：**
-  - 2026-11-20 · skill 管理会话 · description 收短，正文细节移到 references/，SKILL.md 只留流程和索引（省 token）
-  - 2026-11-12 · 1.0.0，搬进 redcarpg-skills 公开发布。改掉本机绝对路径，来源项目写成链接；内容不变。
-  - 2026-11-10 · Cirra · 初版：结构和规则、开工清单；鼠标穿透、存储、测试、插件宿主、坑五篇参考；`json-store.ts`、`write-file-atomic.ts`、`hit-mask.ts`、`click-through.rs` 四份代码；`evals/` 里两个测试提示。
+- **更新记录：**（更早的记录见 `references/maintenance.md`）
+  - 2026-11-30 · skill 管理会话（移植 11-20 云端分支） · 新 `scripts/check-wiring.mjs`（查命令四处对齐、eslint 规则、shared 纯不纯、端口绑定、文件行数；行数不算测试文件），开工清单标出它能查的项并改成指向各篇；硬规则只在 `architecture-rules.md` 写一份
+  - 2026-11-30 · Cirra（云端管理会话） · `references/testing.md` 第 2 节：进程级测试只在出过事的平台（Windows）串行、别的平台并行；产品里写死的等待做成测试能调的环境变量或构造参数，不用假时钟（cirra-deskpet PR #117、#118、#119）
+  - 2026-11-29 · 棋枰（云端管理会话） · `references/storage.md` 第 3 节：新版本写的、读不了的文件不当坏文件（不挪走、这一回不存），索引读不出来从数据文件重建；新第 4 节「下架存档里已有的东西」；`references/code/json-store.ts` 加 `version` 选项和读不了时先不存（`tsc --strict` 过了，跑过新版本、坏文件两种情况）

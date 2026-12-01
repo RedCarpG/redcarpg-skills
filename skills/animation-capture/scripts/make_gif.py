@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 def font(size):
-    for path in ("C:/Windows/Fonts/msyh.ttc", "/System/Library/Fonts/PingFang.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"):
+    for path in ("C:/Windows/Fonts/msyh.ttc", "/System/Library/Fonts/PingFang.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"):
         try:
             return ImageFont.truetype(path, size)
         except OSError:
@@ -70,10 +70,22 @@ def main():
 
     if a.out:
         frames = [frame(i) for i in range(n)]
-        palette = frames[n // 2].quantize(colors=255, method=Image.Quantize.MEDIANCUT)
+        # 调色板从均匀取的最多 8 帧拼起来算：只用一帧的话，别的帧里独有的颜色会被量化掉，
+        # 不同的帧可能量化成一样，再被 Pillow 当成相同帧合并
+        picks = sorted({round(k * (n - 1) / 7) for k in range(8)}) if n > 8 else range(n)
+        fw, fh = frames[0].size
+        mosaic = Image.new("RGB", (fw, fh * len(picks)))
+        for row, i in enumerate(picks):
+            mosaic.paste(frames[i], (0, row * fh))
+        palette = mosaic.quantize(colors=255, method=Image.Quantize.MEDIANCUT)
         q = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
         q[0].save(a.out, save_all=True, append_images=q[1:], duration=round(1000 / a.fps), loop=0, optimize=True)
         print(a.out, n, "帧", round(a.out.stat().st_size / 1024), "KB")
+        with Image.open(a.out) as g:
+            kept = g.n_frames
+        if kept != n:
+            # Pillow 把连续相同的帧合成一帧、时长相加：GIF 的帧号对不上原始帧号
+            print(f"注意：GIF 里只有 {kept} 帧（原始 {n} 帧，相同的帧被合并）。按时间对帧看原始 PNG，别按 GIF 帧号算。")
 
 
 if __name__ == "__main__":

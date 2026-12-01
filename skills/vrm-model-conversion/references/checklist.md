@@ -1,6 +1,6 @@
 # 检查清单和其他
 
-原 SKILL.md 对应各节，2026-11-20 移来。`K` 是 `scripts/vrm_kit.py`，`S` 是 `K.Springs(arm)` 的实例（见 `scripts/build_template.py`）。
+`K` 是 `scripts/vrm_kit.py`，`S` 是 `K.Springs(arm)` 的实例（见 `scripts/build_template.py`）。
 
 ## 检查清单
 
@@ -15,7 +15,5 @@
 
 ## 其他
 
-- 每次改脚本都从源文件重跑，不在上一次的结果上改；`build_vrm.py` 的第三个参数存一份 .blend，查问题时打开看。
-- 跑一次 3–4 分钟（导入、烘表情、导出），后台跑、别干等。
+- 每次从源文件重跑（SKILL.md）；`build_vrm.py` 的第三个参数存一份 .blend，查问题时打开看。
 - kit 有新改动时把它复制到各模型的 build 文件夹（那边是固定的复制品，版本见 `KIT_VERSION`），老模型想用新功能再换。
-- 3D 角色在应用里怎么动得自然（程序姿势、动作片段、弹簧延迟）：live2d-vrm-animation skill。

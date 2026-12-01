@@ -43,14 +43,14 @@ SKILL.md 和各篇 reference 用的是通用说法：开一个会话、派子代
 
 ## Codex
 
-Codex 读取 `AGENTS.md` 作为仓库指令，项目档案放在那里或由它链接。项目 skill 放 `.agents/skills/`：从当前目录往上扫到仓库根。 [官方 skill 文档](https://learn.chatgpt.com/docs/build-skills.md)
+仓库指令和项目 skill 放哪见上表。项目档案放在 `AGENTS.md` 或由它链接。
 
 - **当前聊天的子代理**：派工时显式给出模型和推理强度。可从 `gpt-6-luna` + `high` 做只读定位和日志筛选起步，跨模块审查可用 `gpt-6.1-sol` + `high`。具体值以当前会话可选配置为准。两项都省略且没有子代理默认配置时，子代理继承主代理的设置。反复使用的角色可以在 `.codex/agents/*.toml` 里设置 `model` 和 `model_reasoning_effort`。 [官方子代理文档](https://learn.chatgpt.com/docs/agent-configuration/subagents#choosing-models-and-reasoning)
 - **独立开发会话**：在任务简报记录建议配置，例如单模块修复用 `gpt-6.1-sol` + `medium`。创建会话时确认接口是否支持传入这两项。桌面端可以在该会话的模型选择器设置。管理会话通过创建聊天的接口同时设置这两项〔未验证〕。 [官方模型选择文档](https://learn.chatgpt.com/docs/models#choose-a-model)
 
 ## DeepSeek Harness（DSH）
 
-DSH 读工作区的 `AGENTS.md` 和 `CLAUDE.md`（按目录加载），项目档案放在那里或由它们链接。全局指令在 `~/.dsh/AGENTS.md`，也读 `~/.agents/AGENTS.md`。
+仓库指令、项目 skill、worktree 见上表；项目档案放在 `AGENTS.md` / `CLAUDE.md` 或由它们链接。
 
 - **开发会话**：用户在 DSH 界面里新开。会话之间不共享记忆；同一工作区能用 `session_search`、`session_event_search` 搜旧会话，接手时先搜一下。会话不能关掉，也不能给别的顶层会话发消息，所以结果靠结束报告和 Git 传。
 - **子代理**：
@@ -61,8 +61,6 @@ DSH 读工作区的 `AGENTS.md` 和 `CLAUDE.md`（按目录加载），项目档
 - **挑模型**：默认只能用父会话自己的模型。要在 profile 的 `cordis.patch.yml` 里打开 `subagent-model-selection-settings`，并在 `allowedModels` 列出 `{ provider, model }`。**只对之后新建的顶层会话生效**，所以得在开会话之前配好。开场用 `list_subagent_models` 确认可用的路由；加上 `provider`、`model` 能看推理强度档位。
   - **用户确认过的分档**（Cirra，2026-11-16）：找文件、读代码、机械地改文档 → `anthropic/claude-haiku-5-5` + low；写功能、补测试 → `claude-sonnet-5-5` + medium 或 high；审查、难查的 bug → `claude-opus-5-5` + xhigh。
   - 派工那条消息写一句用的哪一档。
-- **开 worktree**：`create_worktree` 建分支和 worktree，并把会话目录切过去。它不会接项目脚本里的 junction 和本机配置；项目有脚本时用脚本。
-- **项目 skill**：DSH 扫项目根下的 `.dsh/skills/` 和 `.agents/skills/`，新加的当前会话马上可见。项目根是往上第一个带 `.git` 的目录，worktree 里的 `.git` 文件也算。
 
 ## DSH 的实际经验（Cirra，2026-11-16）
 

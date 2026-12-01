@@ -26,7 +26,7 @@ description: 做东方古典或神秘学气质的沉浸式网页：深色夜空�
 4. **搭层次**（从后往前）：底色和星空 → 光雾、雾、光点、纸纤维、颗粒 → 一层暗纱 → 烛光、流星 → 内容 → 装饰。`references/code/` 都有现成的。
 5. **加动效：** `references/motion.md`。
 6. **加装饰：** 最后加，嫌多最先删。`references/decoration.md`。
-7. **交付前过清单：** `references/checklist.md`，截图作证据（装了 `frontend-verification` 就用它的脚本）。
+7. **交付前过清单：** 先跑 `node scripts/lint_tianshu.mjs page.html [自己的.css .tsx …]`，查清单里标〔脚本〕的几条（有 FAIL 退出码 1，NOTE 是已知例外）；其余按 `references/checklist.md` 截图作证据（装了 `frontend-verification` 就用它的脚本）。
 
 ## 不看就会做错的几条
 
@@ -46,7 +46,7 @@ description: 做东方古典或神秘学气质的沉浸式网页：深色夜空�
 | 动效的时长、缓动、深度，视差、吸附、逐层亮起 | `references/motion.md` |
 | 竖排、书法字体、按需加载、繁體、易误读字形 | `references/type-and-vertical.md` |
 | 装饰选什么、出处怎么找、怎么写得够淡 | `references/decoration.md` |
-| 交付前 | `references/checklist.md` |
+| 交付前 | `references/checklist.md`（标〔脚本〕的由 `scripts/lint_tianshu.mjs` 查） |
 | 现成代码（先看哪个文件管什么） | `references/code/README.md`；骨架页 `references/code/starter.html`（层次和动效都接好，从它开始最快，但主体图、四角的字、装饰都要换成自己的） |
 | 完整来源、改法、更早的更新记录 | `references/maintenance.md` |
 
@@ -54,8 +54,8 @@ description: 做东方古典或神秘学气质的沉浸式网页：深色夜空�
 
 - **来源：** ChroniQ（星曆，[RedCarpG/ChroniQ](https://github.com/RedCarpG/ChroniQ)）的「天书」界面风格，2026-11，PR #160–#187；经验在私人 repo 的 [`lessons/immersive-web-design.md`](https://github.com/RedCarpG/redcarpg-skills-private/blob/main/lessons/immersive-web-design.md)。对应源码文件列表见 `references/maintenance.md`。
 - **源头：** [RedCarpG/redcarpg-skills-private](https://github.com/RedCarpG/redcarpg-skills-private) 的 `skills/immersive-cultural-ui/`，每周发版到 [RedCarpG/redcarpg-skills](https://github.com/RedCarpG/redcarpg-skills)。各 agent 的 skills 目录、公开仓、claude.ai 上的都是副本，不要直接改；ChroniQ 的代码是来源，两边不自动同步。
-- **怎么改：** 先看 lessons 有没有新条目；改了 `references/code/` 在浏览器打开 `starter.html` 看桌面、手机宽度、减少动态效果；某条做法被别的项目推翻就改掉并写进记录；发版时 `manifest.json` 升版本；下面加一行更新记录。
-- **更新记录：**（更早的完整记录见 `references/maintenance.md`）
+- **怎么改：** 先看 lessons 有没有新条目；改了 `references/code/` 在浏览器打开 `starter.html` 看桌面、手机宽度、减少动态效果；改了 `code/` 或 `lint_tianshu.mjs` 照 `references/maintenance.md` 跑脚本；某条做法被别的项目推翻就改掉并写进记录；发版时 `manifest.json` 升版本；下面加一行更新记录。
+- **更新记录：**（更早的记录见 `references/maintenance.md`）
+  - 2026-11-30 · skill 管理会话（移植 11-20 云端分支） · 加 `scripts/lint_tianshu.mjs`（清单里能静态查的 10 条；补了查 .tsx 的 className、按站点根写的 `/src/…` 路径）；checklist.md 标出〔脚本〕条目
   - 2026-11-20 · skill 管理会话 · description 收短，正文细节移到 references/，SKILL.md 只留流程和索引（省 token）
   - 2026-11-12 · 1.0.0，搬进 redcarpg-skills 公开发布。
-  - 2026-11-10 · ChroniQ · 初版、按测试提示修订、加「主体做大」版式（还没在真实项目验证）。

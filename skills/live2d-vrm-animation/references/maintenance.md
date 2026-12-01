@@ -11,10 +11,12 @@ SKILL.md 末尾是精简版；完整的来源、改法和历次更新记录在�
   - 经验：私人 repo 的 [`lessons/live2d-motion.md`](https://github.com/RedCarpG/redcarpg-skills-private/blob/main/lessons/live2d-motion.md)、`lessons/threejs-vrm-animation.md`。
 - **源头：** 开发源在 [RedCarpG/redcarpg-skills-private](https://github.com/RedCarpG/redcarpg-skills-private) 的 `skills/live2d-vrm-animation/`，每周发版到 [RedCarpG/redcarpg-skills](https://github.com/RedCarpG/redcarpg-skills) 的同名目录。各 agent 的 skills 目录里是 bootstrap 建的链接，公开仓和 claude.ai 上的是发布出来的副本，都不要直接改。Cirra 里的代码是它的来源，两边不会自动同步。
 - **怎么改：**
-  - 在 redcarpg-skills 里改，走 PR；`manifest.json` 版本加一，`node scripts/validate.mjs` 通过后发版（tag `live2d-vrm-animation-v<版本>`），再重装本机副本。先看上面两个 lessons 文件有没有新条目可以收进来。
-  - three.js、three-vrm、Live2D 渲染库升级后，「最常见的坑」那张表里和库内部行为有关的几条（mixer 不写没变的值、`clampWhenFinished`、`shouldRequestIdleMotion`、加载顺序）要重新确认。
+  - 在私人仓改（源头和副本见上），推 `main`；版本号由维护会话每周发版时升。先看上面两个 lessons 文件有没有新条目可以收进来。
+  - three.js、three-vrm、Live2D 渲染库升级后，`references/pitfalls.md` 里和库内部行为有关的几条（mixer 不写没变的值、`clampWhenFinished`、`shouldRequestIdleMotion`、加载顺序）要重新确认。
   - 只在一个模型上看到的现象，标明是哪类模型，不要写成通用规律。
+  - `ai-motion.md` 的校验规则改了（或 Cirra 的 `sidecar/src/studio/check.ts`、`sidecar/src/shared/motion-face.ts`、`motion-hands.ts` 改了），同步改 `scripts/check_motion.mjs`，再跑：ai-motion.md 里的 VRM 例子（应 0 错误）；一份故意写错的 VRM JSON（帧距、超时长、不在列表的 mood、非标准表情、blink 超 2 秒、错的手和手型、错的目标、from > until 各报一条 ERROR）；一份 Live2D JSON 配一个真模型的 `--model`（写物理输出、不存在的参数报 ERROR）和配 `--params` 的工作台目录（超范围、首末帧非默认报 NOTE）；`{"unsupported": true, "reason": …}` 退出码 3。
 - **更新记录：**
+  - 2026-11-10 至 2026-11-11 · Cirra · 初版；裙子穿模、VRM 0.x 朝向、vrm.md 第 19–31 条、live2d.md 第 21 条的 VTube Studio 排除。
   - 2026-11-12 · 1.0.0，搬进 redcarpg-skills 公开发布。改掉本机绝对路径，来源项目写成链接；内容不变。
   - 2026-11-10 · Cirra · 初版：三条原则、坑速查表；Live2D、VRM、AI 生成动作三篇参考；`evals/` 里两个测试提示。
   - 2026-11-10 · Cirra · 改 VRM 第 15 条（裙子穿模）：原来写的「改成胶囊就好了」没起作用，换成碰撞组登记、通用腿胶囊、胯跳三条（`docs/vrm-skirt.md`）；坑速查表加一行。

@@ -13,7 +13,7 @@ description: 让程序念中文（夹英文、数字、链接）时的文本规�
 
 ```
 模型的流式文字
-  → ① 过滤：去掉装饰、emoji、列表符号；代码块、表格、链接换成一句话
+  → ① 过滤：去掉装饰、emoji、列表符号；代码块、表格、链接换成一句话（流式时要能认出被拆开的）
   → ② 转念法：数字、时间、单位、符号、念法替换表（流式时扣住边界）
   → ③ 切句：第一段切到第一个逗号，之后超过 40 字在逗号处切
   → ④ 合成：只比念到的地方提前约 20 秒；打断时真的停掉推理
@@ -41,14 +41,14 @@ description: 让程序念中文（夹英文、数字、链接）时的文本规�
 | 用对照用例检查（忽略标点、`note` 用例、有争议的念法怎么改）、念错了怎么查 | `references/checking.md` |
 | 对照用例本身（115 条整段、24 条流式） | `references/golden-cases.json` |
 | 引擎选型（CPU/GPU）、首句延迟、取消、缓存、后备音源和就绪、生成新声音、语音输入和插话、安装 | `references/engines.md`（开头是要点） |
-| 完整来源（代码和文档文件）、重新抽用例的办法、更早的更新记录 | `references/maintenance.md` |
+| 完整来源（代码和文档文件）、来源测试变了怎么同步用例（`scripts/diff-cases.mjs`）、更早的更新记录 | `references/maintenance.md` |
 
 ## 来源与维护
 
 - **来源：** Cirra（AI 桌宠，[RedCarpG/cirra-deskpet](https://github.com/RedCarpG/cirra-deskpet)）和语音服务 cirra-voice，2026-10 至 2026-11，`sidecar/src/tts/` 和 `docs/speech*.md`、`docs/tts.md` 等；经验在私人 repo 的 [`lessons/chinese-tts.md`](https://github.com/RedCarpG/redcarpg-skills-private/blob/main/lessons/chinese-tts.md)。完整文件列表见 `references/maintenance.md`。
 - **源头：** [RedCarpG/redcarpg-skills-private](https://github.com/RedCarpG/redcarpg-skills-private) 的 `skills/chinese-tts/`，每周发版到 [RedCarpG/redcarpg-skills](https://github.com/RedCarpG/redcarpg-skills)。各 agent 的 skills 目录、公开仓、claude.ai 上的都是副本，不要直接改。`references/golden-cases.json` 是从 Cirra 的 `speech.test.ts` 抽出来的，两边不自动同步。
-- **怎么改：** 先看 lessons 有没有新条目；Cirra 的 TN 规则变了就重新抽用例并用它编好的实现跑 `check-tn.mjs`，应全过（办法见 `references/maintenance.md`）；引擎数字换了硬件要重新量；发版时 `manifest.json` 升版本；下面加一行更新记录。
-- **更新记录：**（更早的完整记录见 `references/maintenance.md`）
+- **怎么改：** 先看 lessons 有没有新条目；Cirra 的 TN 规则变了就用 `scripts/diff-cases.mjs` 对一遍用例，再用它编好的实现跑 `check-tn.mjs`，应全过（办法见 `references/maintenance.md`）；改了脚本就对 Cirra 的 `speech.test.ts` 跑一遍，三类差别应只剩那里列的已知噪音；引擎数字换了硬件要重新量；发版时 `manifest.json` 升版本；下面加一行更新记录。
+- **更新记录：**（更早的记录见 `references/maintenance.md`）
+  - 2026-11-30 · skill 管理会话（移植 11-20 云端分支） · 加 `scripts/diff-cases.mjs`（来源测试和对照用例对比，修了同一原文在 whole、stream 各一条时少算）；maintenance.md 改法去掉过时的「走 PR」；pipeline.md、checking.md 去掉和 SKILL.md 重复的流程图和命令
   - 2026-11-20 · skill 管理会话 · description 收短，正文细节移到 references/，SKILL.md 只留流程和索引（省 token）
   - 2026-11-12 · 1.0.0，搬进 redcarpg-skills 公开发布。
-  - 2026-11-10 · Cirra · 初版：流程、流式边界、规则、念错排查、引擎；139 条对照用例和 `check-tn.mjs`。

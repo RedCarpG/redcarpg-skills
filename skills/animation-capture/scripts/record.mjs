@@ -18,7 +18,8 @@
 // 其他参数：--width 1000 --height 800（窗口）、--wait 毫秒（页面加载后先等，默认 500；hook 时等 __capture 出现）、
 //   --ready "JS 表达式"（shim：页面里异步读的东西读好了没有，比如 window.model != null；不写就只等 load 事件；
 //   等的时候假时钟不走，读的过程要靠 setTimeout 的加 --ready-advance 1）、
-//   --setup "JS"（每个变体加载、走完 --wait 以后先跑一段，比如点开菜单、开始播动作；shim 时跑完马上开始录）、--scale 1（截图缩放）、--render gpu|cpu（默认 gpu）、--chrome 路径、--port 9335、--keep（录完不关 Chrome）。
+//   --setup "JS"（每个变体加载、走完 --wait 以后先跑一段，比如点开菜单、开始播动作；shim 时跑完马上开始录）、--scale 1（截图缩放）、--render gpu|cpu（默认 gpu）、--chrome 路径、--port 9335、--keep（录完不关 Chrome）、
+//   --stall 30（页面多少秒没回应就当卡住：打出卡住时的调用栈和可能的原因再退出；0 是不限）。
 // 输出：<out>/<变体名>/0000.png …，hook 时还有 <out>/<变体名>/trace.json。
 
 import { spawn } from "node:child_process";
@@ -28,7 +29,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
-const opt = { clock: "shim", fps: 25, seconds: 2, width: 1000, height: 800, wait: 500, scale: 1, port: 9335, variants: [] };
+const opt = { clock: "shim", fps: 25, seconds: 2, width: 1000, height: 800, wait: 500, scale: 1, port: 9335, stall: 30, variants: [] };
 for (let i = 0; i < args.length; i++) {
   const k = args[i].replace(/^--/, "");
   if (k === "keep") opt.keep = true;
@@ -38,7 +39,7 @@ for (let i = 0; i < args.length; i++) {
     opt.variants.push(eq > 0 && !/^https?:|^file:/.test(v) ? { label: v.slice(0, eq), url: v.slice(eq + 1) } : { label: `v${opt.variants.length + 1}`, url: v });
   } else opt[k] = args[++i];
 }
-for (const k of ["fps", "seconds", "width", "height", "wait", "scale", "port"]) opt[k] = Number(opt[k]);
+for (const k of ["fps", "seconds", "width", "height", "wait", "scale", "port", "stall"]) opt[k] = Number(opt[k]);
 if (!opt.out || opt.variants.length === 0) {
   console.error("需要 --out 和至少一个 --variant 名字=地址");
   process.exit(2);
@@ -135,14 +136,44 @@ const waitEvent = async (method, ms = 60000) => {
   }
   throw new Error(`等不到 ${method}`);
 };
-const evaluate = async (expression) => {
-  const r = await call("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, timeout: 600000 });
+// 页面卡住时（假时钟下只按时间切片的循环、按时间限时的 AI 永远退不出），每个 evaluate 都会一直等。
+// 超过 --stall 秒没回就用 Debugger.pause 拿卡住时的调用栈，报出来再退出，不让人对着不动的终端干等。
+async function stallReport(seconds, expression) {
+  let where = "拿不到调用栈";
+  try {
+    // Debugger 在开头就开了：页面卡住以后 Debugger.enable 排不上队，只有 pause 能打断正在跑的脚本
+    call("Debugger.pause").catch(() => {});
+    const paused = await waitEvent("Debugger.paused", 5000);
+    where = paused.params.callFrames
+      .slice(0, 6)
+      .map((f) => `  ${f.functionName || "(匿名函数)"}  ${f.url || "(页面内联脚本)"}:${f.location.lineNumber + 1}:${f.location.columnNumber + 1}`)
+      .join("\n");
+  } catch {}
+  return new Error(
+    [
+      `页面 ${seconds} 秒没回应（正在跑：${expression.slice(0, 80)}）。`,
+      "常见原因：页面里有只按时间切片的循环（while (performance.now() < end)），或按时间限时的 AI、搜索。假时钟下时间不走，它们永远退不出。",
+      "卡住时的调用栈：",
+      where,
+      "改法见 references/fake-clock-pitfalls.md「页面卡死」：循环加步数上限，或者用 --setup 调页面的测试钩子先把后台计算停掉。",
+      "页面本来就要算这么久的，加大 --stall 秒数（0 是不限）。",
+    ].join("\n"),
+  );
+}
+const evaluate = async (expression, { stall = opt.stall } = {}) => {
+  const run = call("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true, timeout: 600000 });
+  let timer;
+  const r = stall > 0
+    ? await Promise.race([run, new Promise((_, reject) => { timer = setTimeout(() => stallReport(stall, expression).then(reject), stall * 1000); })]).finally(() => clearTimeout(timer))
+    : await run;
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? JSON.stringify(r.exceptionDetails));
   return r.result.value;
 };
 
 await call("Page.enable");
 await call("Runtime.enable");
+// 卡住时要靠 Debugger.pause 拿调用栈，Debugger 得先开着（见 stallReport）
+if (opt.stall > 0) await call("Debugger.enable");
 const renderer = await evaluate(
   `(() => { const gl = document.createElement('canvas').getContext('webgl'); if (!gl) return '没有 WebGL'; const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); })()`,
 );
@@ -202,7 +233,8 @@ for (const { label, url } of opt.variants) {
       const ok = await evaluate(`(async () => { for (let i = 0; i < ${Math.max(1, Math.ceil(opt.wait / 100))} && typeof window.__capture !== "function"; i++) await new Promise((r) => setTimeout(r, 100)); return typeof window.__capture === "function"; })()`);
       if (!ok) throw new Error(`${url} 上没有 window.__capture（--wait 加长，或者页面没写录制函数）`);
       if (opt.setup) await evaluate(`(async () => { ${opt.setup}; })()`);
-      const got = await evaluate(`window.__capture(${JSON.stringify({ variant: label, fps: opt.fps, seconds: opt.seconds })})`);
+      // __capture 是页面自己按真实时间录，本来就要很久，不设卡住检查
+      const got = await evaluate(`window.__capture(${JSON.stringify({ variant: label, fps: opt.fps, seconds: opt.seconds })})`, { stall: 0 });
       const frames = Array.isArray(got) ? got : got.frames;
       frames.forEach((f, i) => save(dir, i, f.slice(f.indexOf(",") + 1)));
       if (!Array.isArray(got) && got.trace !== undefined) writeFileSync(join(dir, "trace.json"), JSON.stringify(got.trace, null, 1));

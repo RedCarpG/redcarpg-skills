@@ -1,19 +1,8 @@
 # 挑源文件、导入、骨骼对应、姿势
 
-原 SKILL.md 对应各节，2026-11-20 移来。`K` 是 `scripts/vrm_kit.py`，`S` 是 `K.Springs(arm)` 的实例（见 `scripts/build_template.py`）。
+`K` 是 `scripts/vrm_kit.py`，`S` 是 `K.Springs(arm)` 的实例（见 `scripts/build_template.py`）。
 
-## 目标、工具和命令（原 SKILL.md 开头）
-
-目标：一个能在 three-vrm（和别的 VRM 1.0 应用）里站好、能做动作、会眨眼说话、头发衣服会动、不乱穿模的 `.vrm`。做法是**每个模型一份短的 build 脚本**，通用的部分都在 `scripts/vrm_kit.py` 里；Blender 在后台跑，改一处重新跑一遍，结果可复现。
-
-工具：Blender 4.2+ 和 VRM Add-on for Blender（实测 Blender 4.5 LTS + 插件 4.10.3，扩展装在便携版的 `portable/extensions/user_default/vrm`）。命令：
-
-```bash
-blender -b --disable-autoexec --python build_vrm.py -- <模型文件或文件夹> <out.vrm> [存一份.blend]
-python -I scripts/inspect_vrm.py out.vrm      # 不用 Blender，读 VRM 的 JSON 出检查报告
-```
-
-`--disable-autoexec`：下载来的 .blend 可能带自动运行的 Python。别用 `--factory-startup` 跑转换（会关掉 VRM 插件）；只读检查时可以用。
+目标、工具和命令见 SKILL.md 开头。补充：便携版 Blender 的 VRM 扩展装在 `portable/extensions/user_default/vrm`。
 
 ## 先看手里的东西，挑一份
 

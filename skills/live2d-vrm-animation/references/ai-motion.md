@@ -4,6 +4,15 @@
 
 ## 共同的做法
 
+下面几张校验表（Live2D 参数、VRM 的 face / hands / reach）和共同的时长、帧数规则都写进了 `scripts/check_motion.mjs`。调提示词、改校验代码时，拿 AI 回的 JSON 跑一遍：`ERROR` 是要发回去重试的，`NOTE` 是程序自己截断或补的；回 `unsupported` 的退出码 3。
+
+```bash
+node scripts/check_motion.mjs out.json --kind live2d --model 角色/xxx.model3.json   # 从 cdi3、physics3 读参数和物理输出；或 --params 给范围、默认值
+node scripts/check_motion.mjs out.json --kind vrm --moods happy,sleepy --shapes flat,relaxed,fist --targets mouth,chin
+```
+
+它只查 AI 回的格式和范围，动作对不对还要按文末「检查」播出来看。从 motion3 转来的动作常有 0.017 秒的帧距、末帧比 duration 多 0.001 秒，会被报 ERROR，不要拿它查转换出来的文件。
+
 - **只给 AI 文字数据，不给图。** 参数名、范围、默认值、显示名、现有表情或动作的值，足够它推理。
 - **写目标值，不写差值。** 差值容易累加出错，目标值好校验。
 - **回来的结果严格校验，出错就把错误发回去，最多重试一次。** AI 说做不到（回 `unsupported`，比如「转个身」）就不重试，直接告诉用户。

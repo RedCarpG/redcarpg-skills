@@ -17,6 +17,7 @@
     Windows 上 Chrome 在 `C:\Program Files\Google\Chrome\Application\chrome.exe`。`--virtual-time-budget` 让页面先跑几秒，字体加载完，逐层亮起也走完。要截逐层亮起的中间状态，把它调小，例如 1500。
   - **手机宽度不要用无头的 `--window-size=375,…` 截。** 新版无头 Chrome 把布局宽度钳到至少 500，截出来的只是 500 宽布局被裁掉一块，看不出问题。在内置浏览器里切手机尺寸，或者用 frontend-verification 的 `shot.mjs`。
 - **量横向滚动：** 在浏览器里运行 `document.documentElement.scrollWidth <= innerWidth`。
+- **能静态查的先跑脚本：** `node scripts/lint_tianshu.mjs page.html [自己的.css .tsx …]`，下面标〔脚本〕的几条它会查，其余要看图。
 - **这种风格特有的验证坑：**
   - 无头和隐藏的预览面板里，`requestAnimationFrame` 可能不跑：视差、吸附停住不一定是 bug。逐层亮起用的是 `setTimeout`，不受影响。
   - 截图里的字像宋体，可能只是网页字体还没加载完。
@@ -40,7 +41,7 @@
 
 ### 装饰
 
-- [ ] 每个装饰都有 `aria-hidden="true"`、`pointer-events: none`、`user-select: none`。
+- [ ] 〔脚本〕每个装饰都有 `aria-hidden="true"`、`pointer-events: none`、`user-select: none`。
 - [ ] 1100px 以下不显示，打印不显示，英文界面不显示中文书法批注。
 - [ ] 在 1100、1280、1440px 三个宽度下，装饰不压任何字。
 - [ ] 每句引文都说得出书名和篇名，并且和这一页的主题相关。没有编造的古文。
@@ -48,21 +49,21 @@
 
 ### 动效
 
-- [ ] keyframes 和 transition 只动 `opacity`、`transform`、`translate`、`scale`、`rotate`。描线的 `stroke-dashoffset` 和流光的 `background-position` 这类小面积、一次性的例外，要心里有数。
+- [ ] 〔脚本〕keyframes 和 transition 只动 `opacity`、`transform`、`translate`、`scale`、`rotate`。描线的 `stroke-dashoffset` 和流光的 `background-position` 这类小面积、一次性的例外，要心里有数。
 - [ ] 景深：至少两层以不同速度、不同方向错开；会动的背景层放大了 3–4%，移动时不露边。
 - [ ] 鼠标不动时，没有逐帧脚本在跑（Performance 面板里没有持续的 rAF）。
 - [ ] 逐层亮起可以「跳过」，放完可以「重看」。说明行有 `aria-live="polite"`。
 - [ ] 仪式感的动画每天只播一次，日期按本地日期记。
-- [ ] 打开 `prefers-reduced-motion`：没有视差，没有流星，没有漂移和呼吸，逐层亮起直接全部显示，切换不过渡。
+- [ ] 〔脚本：只查有没有这条 media〕打开 `prefers-reduced-motion`：没有视差，没有流星，没有漂移和呼吸，逐层亮起直接全部显示，切换不过渡。
 - [ ] 分段吸附（如果有）：读到长区块中间不会被拽走；滑动途中一碰滚轮就停。
 
 ### 文字与字体
 
-- [ ] 竖排里没有阿拉伯数字。
+- [ ] 〔脚本〕竖排里没有阿拉伯数字。
 - [ ] 竖排的长列表逐项看过，最长的数据下也不重叠，不压到下面的内容。
-- [ ] 站酷小薇没有设 bold；要细读的小字（表格、密集列表、长说明）没有用它。
-- [ ] 西文数字加了 `lining-nums`。
-- [ ] 内联进 HTML 的脚本里（包括注释）没有出现结束 script 标签的原文，否则脚本会在那里被截断而且不报错。打开页面后在控制台确认没有报错，`window.Immersive` 之类的对象确实存在。
+- [ ] 〔脚本〕站酷小薇没有设 bold；要细读的小字（表格、密集列表、长说明）没有用它。
+- [ ] 〔脚本〕西文数字加了 `lining-nums`。
+- [ ] 〔脚本〕内联进 HTML 的脚本里（包括注释）没有出现结束 script 标签的原文，否则脚本会在那里被截断而且不报错。打开页面后在控制台确认没有报错，`window.Immersive` 之类的对象确实存在。
 - [ ] 中文字体按需加载：@fontsource 切片，或 Google Fonts（书法装饰用 `text=`）。字体切片没进 PWA 预缓存。
 - [ ] 大号显示的字过了一遍，没有易误读的字形，例如站酷小薇的「农」。
 
@@ -86,7 +87,7 @@
 
 ### 打印与性能
 
-- [ ] 打印预览里没有星空、雾、光点、装饰和说明行，正文可读。
-- [ ] 页面自己的样式里没有写死浅色（例如正文写成 `rgb(235 227 207 / .82)`），都用 `var(--text)`、`var(--muted)` 这些变量。写死的浅色在打印时不会跟着变深，印出来几乎看不见。
+- [ ] 〔脚本：只查有没有 `@media print`〕打印预览里没有星空、雾、光点、装饰和说明行，正文可读。
+- [ ] 〔脚本〕页面自己的样式里没有写死浅色（例如正文写成 `rgb(235 227 207 / .82)`），都用 `var(--text)`、`var(--muted)` 这些变量。写死的浅色在打印时不会跟着变深，印出来几乎看不见。
 - [ ] 星空、纸纹、雾只画一次，之后只移动，不重画。
 - [ ] 标签页隐藏时不放流星。

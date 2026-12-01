@@ -20,7 +20,7 @@
 | | |
 |---|---|
 | `references/click-through.md` | 透明置顶窗口按像素算可点区域，做到鼠标穿透 |
-| `references/storage.md` | JSON 数据文件的原子写入、坏文件处理、把数据从源码目录搬到 AppData |
+| `references/storage.md` | JSON 数据文件的原子写入、坏文件处理（新版本写的、读不了的不算坏）、索引重建、下架存档里已有的东西、把数据从源码目录搬到 AppData |
 | `references/testing.md` | 架构测试、真起进程的集成测试、打包后的 sidecar 测试 |
 | `references/plugin-host.md` | 插件宿主：接口版本、按需加载、关掉时全部收回、把内置功能搬成插件 |
 | `references/pitfalls.md` | 在真机上踩过的坑 |
