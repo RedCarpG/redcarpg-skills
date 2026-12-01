@@ -16,13 +16,14 @@
 | 弹窗、表单（如有） | 除了点按钮，在输入框里按一次回车，确认数据真存上了 |
 | 打印 | `shot.sh print.pdf 1000x700 URL` 然后读 PDF，或 `shot.mjs --print`；装饰性的层、背景、动画不应出现，正文不被截断 |
 
-要批量截，用循环，每个组合一张，文件名带上组合：
+要批量截，用 `scripts/matrix.mjs`：视口 × 配色 × 语言各一张，文件名带上组合，`--` 后面的参数原样交给每次 `shot.mjs`，最后打一张表，标出溢出（`scrollWidth > innerWidth`）、视口/配色/语言不是要的那组、截图失败，有标出的退出码 1。http 地址打不开（没起服务、404）时先退出，不去截 Chrome 的错误页。打印不在里面，按上表单独截。
 
 ```bash
-for s in 1440x900 375x812; do for t in light dark; do
-  node $S/shot.mjs "$OUT/home-$s-$t.png" $s "$URL" --$t --wait 2500
-done; done
+node $S/matrix.mjs http://localhost:5173/ shots --langs en-US,zh-TW -- --wait-for "#app .loaded"
+node $S/matrix.mjs URL shots --sizes 1440x900,768x1024,375x812 --themes dark --name settings
 ```
+
+8 张（2 视口 × 2 配色 × 2 语言）约 1 分钟。
 
 ## 取证
 

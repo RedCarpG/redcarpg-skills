@@ -9,6 +9,7 @@
 ## 跑测试
 
 - **vitest 要排除 `.claude/**`**：那里是别的会话的 worktree，里面有一份份仓库副本，不排除就会把它们的测试一起跑，既慢又互相干扰。`npx vitest run --exclude ".claude/**"`（CLI 的 `--exclude` 是在默认排除之上追加）；写进配置要保留默认值：`exclude: [...configDefaults.exclude, '.claude/**']`，否则 `node_modules` 也会被扫进去。
+- **Linux 上（云端容器、CI）没设 `LANG` 时，无头 Chromium 会把非 ASCII 的下载文件名改成 `download`**（2026-11-29，棋枰网页版）。`a.download = "棋枰存档-….json"` 在 Windows 上没问题；到了 `LANG` 为空的容器里，`download.suggestedFilename()` 回的是 `download`，英文名照常。实测设成 `LANG=C.UTF-8 LC_ALL=C.UTF-8` 再起测试，文件名就对了。判断办法：在旧提交上跑也挂，换成英文名就过，说明是环境问题，不是代码问题。项目的测试说明里写一句，CI 的步骤里加上这两个环境变量。
 - **负载下不稳定的测试，单独再跑一次再下结论**：比如构建类测试（PWA 构建）在机器忙、多个会话同时在跑时容易超时。单独跑 `npx vitest run 那个文件`，通过就报告“整套跑时超时，单独跑通过”，失败才是真问题。不要为了让它变绿而加大超时或改断言。
 - **Vitest 4 起选项放第二个参数：** `it(name, fn, { timeout })` 直接抛错，整个文件显示 `no tests`，汇总行像「没跑」不像「失败」。写成 `it(name, { timeout: 30_000 }, fn)`；改完单跑那个文件，看到通过的条数才算数。
 - **页面直接加载的 `.js` 要另查语法。** typecheck 只管 `.ts` 时，`<script type="module">` 加载的 `.js` 里一个 `const` 重名就整页加载失败，页面测试全部超时，像时序问题。跑页面测试前对改过的文件 `node --check <文件>.js`。

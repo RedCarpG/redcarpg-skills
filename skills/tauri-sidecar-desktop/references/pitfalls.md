@@ -10,14 +10,14 @@
 
 ## 一行一个 JSON 的管道互相卡死
 
-- **协议：** Rust 和 sidecar 之间一行一个 JSON。Rust 不解析业务字段，只按 `type` 转发。退出时 Rust 先关 stdin，sidecar 读到 EOF 自己收尾退出，等一会儿还没退再强杀。启动和关闭撞在一起时，刚放进去的 stdin 也要关掉。
+- **协议**（结构见 SKILL.md）：退出时 Rust 先关 stdin，sidecar 读到 EOF 自己收尾退出，等一会儿还没退再强杀。启动和关闭撞在一起时，刚放进去的 stdin 也要关掉。
 - **卡死（2026-11-10 碰到）：** 前端往 sidecar 写一条几 MB 的大消息，写的时候占着 stdin 的锁；Rust 读线程要回一个值（比如凭据）也要这把锁；这时 sidecar 正好也在往 stdout 写大量输出、等 Rust 读走。三方互相等，整个卡住。
 - **当时的解法：** 把那条大消息改小。
 - **怎么防：** 消息保持小，大的东西传文件路径；读 stdout 的线程里不要去拿写 stdin 的锁，要回消息就交给单独的写线程或队列。（结构上的改法还没在原项目里验证。）
 
 ## sidecar 里一个没接住的 Promise 就整个退出
 
-Node 默认遇到没处理的 rejection 会退出进程。开 eslint 的 `no-floating-promises`、`no-misused-promises`（不许把 async 函数当普通回调交出去），所有 `void` 掉的 Promise 都要 `.catch`。
+Node 默认遇到没处理的 rejection 会退出进程。开 eslint 的 `no-floating-promises`、`no-misused-promises`（不许把 async 函数当普通回调交出去；`scripts/check-wiring.mjs` 会查配置里有没有），所有 `void` 掉的 Promise 都要 `.catch`。
 
 ## 自己画的右键菜单（透明置顶窗口）
 

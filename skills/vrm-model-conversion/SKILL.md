@@ -58,9 +58,7 @@ python -I scripts/inspect_vrm.py out.vrm      # 不用 Blender，读 VRM 的 JSO
 
 - **来源：** Cirra（桌宠，[RedCarpG/cirra-deskpet](https://github.com/RedCarpG/cirra-deskpet)）2026-11-10 把一个游戏角色模型转成 VRM 时整理出来，之前转 NeoBit 和 Yumeka 各写过写死的脚本；经验在私人 repo 的 [`lessons/vrm-model-conversion.md`](https://github.com/RedCarpG/redcarpg-skills-private/blob/main/lessons/vrm-model-conversion.md)。对应文件见 `references/maintenance.md`。
 - **源头：** [RedCarpG/redcarpg-skills-private](https://github.com/RedCarpG/redcarpg-skills-private) 的 `skills/vrm-model-conversion/`，每周发版到 [RedCarpG/redcarpg-skills](https://github.com/RedCarpG/redcarpg-skills)。各 agent 的 skills 目录、公开仓、claude.ai 上的都是副本，各模型 build 文件夹里的 `vrm_kit.py` 也是复制品，都不要直接改。
-- **怎么改：** 改了 `vrm_kit.py`：`KIT_VERSION` 加一，至少拿一个模型从头跑 build，`inspect_vrm.py` 没问题、截图看过；名字表加新命名习惯时在 `scripts/test_bone_names.py` 加假骨架，`blender -b --factory-startup --python scripts/test_bone_names.py` 打出 `RESULT PASS`；改了做法同步 lessons；发版时 `manifest.json` 升版本；下面加一行更新记录。
-- **更新记录：**（更早的完整记录见 `references/maintenance.md`）
+- **怎么改：** 见 `references/maintenance.md`（改 `vrm_kit.py` 要升 `KIT_VERSION` 并从头跑一个模型；改名字表跑 `test_bone_names.py`）；改了做法同步 lessons；发版时 `manifest.json` 升版本；下面加一行更新记录。
+- **更新记录：**（更早的记录见 `references/maintenance.md`）
+  - 2026-11-30 · skill 管理会话（移植 11-20 云端分支） · 去重：references 去掉「原 SKILL.md 移来」的说明和与 SKILL.md 重复的目标、命令、重跑提示；maintenance.md 去掉过时的「在 redcarpg-skills 里改、走 PR」（没有新脚本：剩下的步骤要 Blender 或看图）
   - 2026-11-20 · skill 管理会话 · description 收短，正文细节移到 references/，SKILL.md 只留流程和索引（省 token）
-  - 2026-11-12 · 1.1.0（kit 版本不变），搬进 redcarpg-skills 公开发布。
-  - 2026-11-11，Cirra：1.1.0，RE Engine 模型（`quiet_vrm_addon`、`drop_missing_images`、正则键和 pivot、`combine_alpha`、`fix_hips`）。
-  - 2026-11-10，Cirra：初版，`vrm_kit.py` 1.0.0、`inspect_vrm.py`、`build_template.py`。

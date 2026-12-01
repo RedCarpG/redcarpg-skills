@@ -8,13 +8,19 @@
 - **原因：** 「切成小段算、每段让出主线程」常写成 `const end = performance.now() + 10; while (performance.now() < end) step()`。一段里时间不动，while 永远不退。游戏 AI、搜索、分析按 `Date.now()` / `performance.now()` 限时，同理永远到不了截止时间。
 - **改页面（推荐）：** 每段加一个步数上限：`let n = 0; while (++n <= 20000 && performance.now() < end)`。上限在真时钟下量一下一段实际走几步，取远高于它的数，平时碰不到。要限时的搜索，把因步数提前让出时没用掉的时间记下来补进它自己的钟，不然假时钟下永远算不到截止。
 - **改不了页面：** 给页面留一个测试钩子，把这类后台计算停掉或不起。钩子要在**触发计算的那个回调里当场调**（比如落子回调里），在 `page.evaluate` 里事后再调赶不上：计算已经在同一个任务里开始了。录「我走一步」这类帧，先让对手 AI 停下（或者先装好它的应手），再拨时钟。
-- **找卡在哪：** 用 CDP 的 `Debugger.pause` 直接拿到卡住时的调用栈。
+- **找卡在哪：** 用 CDP 的 `Debugger.pause` 直接拿到卡住时的调用栈。`record.mjs` 已经这么做：页面超过 `--stall` 秒（默认 30，0 是不限）没回应，就打出卡住时的调用栈和这一节的改法再退出。自己写脚本时注意 **`Debugger.enable` 要在页面卡住之前就发**：主线程被占住以后它排不上队，只有 `Debugger.pause` 能打断正在跑的脚本（2026-11-26 实测：卡住后才 enable，等到超时也没回）。
 
 ## 等不到：页面里的等待也归假时钟管
 
 - **`page.waitForFunction`**（Playwright）在页面里用 `setTimeout` 轮询，假时钟换掉了 `setTimeout`，它永远等不到。改成 Node 这边每 100 毫秒 `page.evaluate` 问一次。`record.mjs --ready` 已经是这么做的。
 - **`await new Promise(requestAnimationFrame)`** 在 `page.evaluate` 里会一直卡住：rAF 也归假时钟管，只能拨时钟（`page.clock.runFor()`）。
 - **Web Animations 的 `finish()`**：调了以后，`finish` 事件也要拨一下时钟才触发。
+
+## 只调 `install()`，时间还在跟着真时间走（Playwright）
+
+- **经验：** `page.clock.install({ time })` 之后，假时间照真时间往前走，要再 `pauseAt()` 才停住。只 install 时，每帧 `runFor(40)` 中间的截图要几百毫秒，页面里 `performance.now()` 量出来的进度被截图拖着跑，录的动画早早就播完了，比如 1.5 秒的开场只录到 0.24 秒。
+- **怎么用：** 录帧、页面测试都写成 `install({ time: t - 60s })`，再 `pauseAt(t)`，和 `shim` 一样「拨才走」。录到的动画比该有的短、不同次数结果不一样时，先在页面里打印两次 `runFor` 之间 `performance.now()` 的差：差比 `runFor` 的毫秒数大，就是没停住。
+- 来源：Cirra 棋枰录开局墨雾的 GIF，2026-11-28。
 
 ## 截到一半：Playwright 的 `page.clock` 管不到 CSS 过渡
 

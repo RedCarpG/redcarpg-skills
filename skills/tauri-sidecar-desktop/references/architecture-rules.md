@@ -1,6 +1,6 @@
 # 架构规则、写新功能、开工清单
 
-一句话原则：**约定只放一份，能用工具卡的都卡住。** 规则不写成「大家注意」，写成 CI 会红的测试，红的那条告诉人为什么、怎么改。架构测试怎么写见 `testing.md` 第 1 节。
+原则见 SKILL.md 开头；每条规则的测试怎么写见 `testing.md` 第 1 节。
 
 ## 1. 规则（都用测试或 lint 卡住）
 
@@ -12,7 +12,7 @@
 | Rust 转发、接住的消息类型在协议里都有；跨语言常量值一样 | 同上 |
 | 数据文件只用 `dataPath()` + `JsonStore`，不用相对源码目录的路径 | 不然数据写回源码目录，`git clean`、换 worktree 就丢 |
 | TS 文件 ≤ 600 行，Rust ≤ 800 行；超了的老文件进名单，只许变短 | 文件太长一次读不完（AI 助手尤其吃亏），合并老冲突 |
-| 不许没接住的 Promise、漏分支的 `switch`、应用代码里的 `any` | Node 里没接住的 Promise 会让 sidecar 整个退出；新消息类型漏处理不会报错 |
+| 不许没接住的 Promise、漏分支的 `switch`、应用代码里的 `any` | 没接住的 Promise 让 sidecar 整个退出（`pitfalls.md`）；新消息类型漏处理不会报错 |
 
 **破例写在明面上：** 改测试里的名单，旁边写一句为什么。不要为了让测试过把规则改松。
 
@@ -24,13 +24,14 @@
 
 ## 3. 开工检查清单
 
-- [ ] shared 文件夹建好，前后端的消息类型都在里面；sidecar 的消息路由用联合类型 + 穷尽 `switch`。
-- [ ] 架构测试：引用方向、Rust 命令四处对齐、消息类型、跨语言常量、文件长度名单。
-- [ ] eslint：`no-floating-promises`、`no-misused-promises`、`switch-exhaustiveness-check`、`no-explicit-any`、入口文件 `max-lines`。
-- [ ] 数据目录用系统的应用数据目录；所有数据路径能用环境变量改（测试要用）。
-- [ ] 数据文件走原子写入 + 坏文件放一边（`code/json-store.ts`）。
-- [ ] 本机端口只绑 127.0.0.1，带 token，校验 Host。
-- [ ] 进程级测试 harness：真起 sidecar，数据指到临时文件夹，测完检查源码目录没被写。
-- [ ] 打包脚本把 sidecar 打到仓库外面，CI 用打包好的 node 再跑一遍进程级测试。
-- [ ] 应用里有「重启后台」的菜单项（只重启 sidecar、重载窗口），开发时省得整个重启。
-- [ ] 调试面板放在单独的小窗里，显示穿透区域、窗口尺寸、缩放这些「只能靠猜」的数。
+★ 的项，已有代码时 `node scripts/check-wiring.mjs <项目根>`（skill 目录下）能查出一部分；它只看文本，代替不了项目里的架构测试。
+
+- [ ] ★ shared 文件夹建好，前后端的消息类型都在里面；sidecar 的消息路由用联合类型 + 穷尽 `switch`。
+- [ ] ★ 架构测试：`testing.md` 第 1 节那几项（引用方向、Rust 命令四处对齐、消息类型、跨语言常量、文件长度名单、数据路径）。
+- [ ] ★ eslint：`no-floating-promises`、`no-misused-promises`、`switch-exhaustiveness-check`、`no-explicit-any`、入口文件 `max-lines`。
+- [ ] 数据目录、每个路径能用环境变量改、原子写入、坏文件放一边：`storage.md` 第 1–3 节。
+- [ ] ★ 本机端口只绑 127.0.0.1，带 token，校验 Host。
+- [ ] 进程级测试 harness 和「源码目录没被写」的防线：`testing.md` 第 2 节。
+- [ ] 打包到仓库外面、CI 用打包好的 node 再跑一遍：`testing.md` 第 4 节。
+- [ ] 「重启后台」菜单项：`pitfalls.md` 第一条。
+- [ ] 调试面板放单独小窗：`click-through.md`「调试」。

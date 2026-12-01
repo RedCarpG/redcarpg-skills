@@ -2,6 +2,7 @@
 // - 不在：用 fallback。
 // - 读不出来、格式不对（parse 抛错）：
 //   · data（程序替用户记的、设置里改的）：坏文件改名放到一边（xxx.json.bad-日期-时间）、报一声，再用 fallback。
+//   · 「坏」只指内容解析不了：读不了（I/O 错）、新版本写的（v 比 options.version 大）都不挪走，这一回 save 回 false。
 //     不放到一边的话，下次一存就把它盖掉了。
 //   · user（用户手改的）：不挪走，报一声哪坏了，先用 fallback；修好了下次读就好。
 //     坏着的时候又要存（设置里改了）：先把坏的放到一边再存，用户改的那份不丢。
@@ -38,6 +39,11 @@ export interface JsonStoreOptions<T> {
   fallbackNote?: string;
   /** 读出来的 JSON → 值。格式不对就抛错；能凑合用的自己补成默认值。 */
   parse: (raw: unknown) => T;
+  /**
+   * 这份代码认得的版本（文件顶层的 v）。文件的 v 比它大：是新版本的程序写的（降级、从新版本导入），
+   * 不当坏文件——不挪走、这一回不存，报一声「先更新」。不给就不查。
+   */
+  version?: number;
   format?: (value: T) => string;
   problems?: StoreProblems;
   log?: (level: "debug" | "warn", message: string, err?: unknown) => void;
@@ -52,6 +58,8 @@ export class JsonStore<T> {
   private readonly problems: StoreProblems;
   /** 用户手改的文件上次没读出来：这时候要存，先把它放到一边。 */
   private broken = false;
+  /** 这一回不能存（存了会盖掉一份没读进来的）："newer" 新版本写的、"unread" 读不了（被占着这类 I/O 错，不是内容坏了）。 */
+  private hold: "newer" | "unread" | null = null;
 
   constructor(private readonly options: JsonStoreOptions<T>) {
     this.path = options.path;
@@ -64,10 +72,29 @@ export class JsonStore<T> {
     const { path, label, fallback } = this.options;
     if (!existsSync(path)) return fallback();
     const note = this.options.fallbackNote ?? "用默认的";
+    this.hold = null;
+    let text: string;
     try {
       // 用户用记事本改过的文件开头可能有 BOM
-      const text = readFileSync(path, "utf8").replace(/^﻿/, "");
-      const value = this.options.parse(JSON.parse(text));
+      text = readFileSync(path, "utf8").replace(/^﻿/, "");
+    } catch (err) {
+      // 读不了（EBUSY、EPERM：杀毒、同步盘占着）不等于坏了：不挪走，这一回也不存
+      if (this.kind !== "cache") {
+        this.hold = "unread";
+        this.problems.report(this.key, `${label}的文件这会儿读不了，${note}`, "先不存，免得盖掉原来的；关掉占着它的程序再重开");
+      }
+      this.options.log?.("warn", `${basename(path)} 读不了`, err);
+      return fallback();
+    }
+    try {
+      const raw: unknown = JSON.parse(text);
+      const v = typeof raw === "object" && raw !== null ? (raw as { v?: unknown }).v : undefined;
+      if (this.options.version !== undefined && typeof v === "number" && v > this.options.version && this.kind !== "cache") {
+        this.hold = "newer";
+        this.problems.report(this.key, `${label}的文件是新版本存的，${note}`, "原来的没动，也先不存；更新程序再打开");
+        return fallback();
+      }
+      const value = this.options.parse(raw);
       if (this.kind === "user") {
         this.broken = false;
         this.problems.clear(this.key);
@@ -90,6 +117,7 @@ export class JsonStore<T> {
 
   /** 存。存成了回 true；存不了报一声（缓存只写日志）、回 false，不抛错。 */
   save(value: T): boolean {
+    if (this.hold) return false;
     if (this.broken) {
       this.broken = false;
       this.setAside();

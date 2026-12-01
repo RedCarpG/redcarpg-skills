@@ -1,6 +1,6 @@
 # 表情
 
-原 SKILL.md 对应各节，2026-11-20 移来。`K` 是 `scripts/vrm_kit.py`，`S` 是 `K.Springs(arm)` 的实例（见 `scripts/build_template.py`）。
+`K` 是 `scripts/vrm_kit.py`，`S` 是 `K.Springs(arm)` 的实例（见 `scripts/build_template.py`）。
 
 ## 表情
 

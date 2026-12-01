@@ -33,7 +33,7 @@ description: 用多个 AI 编码会话并行开发时的分工和交接：管理
    <仓库>/<分支> @ <提交>｜<已合入 / 已推送 / 都没有>｜<在等谁、等什么；没有就写下一步>
    ```
    最后一节写「可记录的经验」，没有写「无」，由管理会话代记进经验库。
-6. **子会话的报告不是证据**：管理会话告诉用户「完成」前先看 Git（提交、合入、worktree、PR）。推送前先同步远端；判断冲突先在临时 worktree 里真合一次。核对完已合入、worktree 已清理的线，把它的会话列进「可以归档」一次问用户（守则第 9 条）。
+6. **子会话的报告不是证据**：管理会话告诉用户「完成」前先看 Git（提交、合入、worktree、PR；前三项和第一句的前两段用 `python scripts/check_branch.py [分支] [--into 集成分支] [--repo 目录]` 一次读出，开发会话写报告前也可跑）。推送前先同步远端；判断冲突先在临时 worktree 里真合一次。核对完已合入、worktree 已清理的线，把它的会话列进「可以归档」一次问用户（守则第 9 条）。
 7. 接手顺序：项目指令 → 任务入口 → 最新交接 → Git 现场；不符时以 Git 为准。
 8. **不要过度设计**：任务索引、交接文件、专门集成角色、编排器，等真出了问题再加。
 
@@ -48,19 +48,18 @@ description: 用多个 AI 编码会话并行开发时的分工和交接：管理
 | 简报、结束报告、交接、各会话开场指令的模板 | `references/templates.md` |
 | 项目档案要回答的问题和例子 | `references/project-profile.md` |
 | 私有仓库 CI 分钟数怎么省 | `references/ci-cost.md` |
+| 私有开发仓库 + 只放代码的公开镜像：分支、同步、预览、先进 `DEV` 再验收 | `references/private-public-mirror.md` |
 | Claude Code、claude.ai、Codex、DSH 各自的做法，项目 skill 放哪 | `references/tools.md` |
 | 实际出过的问题 | `references/pitfalls.md` |
-| 完整来源、改法（`init_project.py` 六种情况重测）、更早的更新记录 | `references/maintenance.md` |
+| 完整来源、改法（改了脚本怎么测：`scripts/test_init_project.py`、`check_branch.py` 的几种状态）、更早的更新记录 | `references/maintenance.md` |
 
 ## 来源与维护
 
 - **来源：** [Cirra](https://github.com/RedCarpG/cirra-deskpet)（三个仓库，2026-10 至 2026-11）与 [ChroniQ](https://github.com/RedCarpG/ChroniQ) 的多会话开发实践；Claude 与 Codex 三轮评审；作者经验库里的 `multi-session-pr-workflow`（私人仓库）。细节见 `references/maintenance.md`。
 - **源头：** [RedCarpG/redcarpg-skills-private](https://github.com/RedCarpG/redcarpg-skills-private) 的 `skills/multi-session-dev/`，每周发版到 [RedCarpG/redcarpg-skills](https://github.com/RedCarpG/redcarpg-skills)。各 agent 的 skills 目录、公开仓、claude.ai 上的都是副本，不要直接改。
-- **怎么改：** 正文保持和工具无关（工具相关写进 `references/tools.md`，项目专属写进项目档案）；改了做法同步 `multi-session-pr-workflow` 经验；改了 `scripts/init_project.py` 按 `references/maintenance.md` 的六种情况重测；发版时 `manifest.json` 按 semver 升；下面加一行更新记录。
-- **更新记录：**（更早的完整记录见 `references/maintenance.md`）
-  - 2026-11-23（图像配方库）：`references/pitfalls.md` 加第 17 条：两个会话共用一个文件夹、都用 `git add -A` 提交，互相带走对方的半成品。同日补：同一文件两边都改时只暂存自己的段落。
-  - 2026-11-22（Cirra）：1.4.0。管理会话守则加第 9 条「做完的会话提议归档」（为什么、什么时候不列、归档前看工作目录），硬规则第 6 条指过去；`references/tools.md` 的 Claude Code 一节加归档会话的做法。用户发现管理会话常常不主动归档做完的会话后提出。
-  - 2026-11-20 · skill 管理会话 · description 收短，正文细节移到 references/，SKILL.md 只留流程和索引（省 token）
-  - 2026-11-17（Cirra）：1.3.1。project-profile 的 Cirra 例子改成云端一件事一条短分支。
-  - 2026-11-16（Cirra）：1.3.0 加 DSH；1.2.0 按任务选模型和推理强度。
-  - 2026-11-12 至 2026-11-13：合并草案和 Codex 试用稿、Codex 复核修订、1.0.0 收进 redcarpg-skills、1.1.0 加「可记录的经验」。
+- **怎么改：** 正文保持和工具无关（工具相关写进 `references/tools.md`，项目专属写进项目档案）；改了做法同步 `multi-session-pr-workflow` 经验；改了 `scripts/` 按 `references/maintenance.md` 测；版本号由维护会话发版时升；下面加一行更新记录。
+- **更新记录：**（更早的记录见 `references/maintenance.md`）
+  - 2026-11-30 · skill 管理会话（移植 11-20 云端分支） · 加 `scripts/check_branch.py`（读出一条线的提交、合入、推送、worktree 和结束报告第一句的前两段）、`scripts/test_init_project.py`（init_project.py 六种情况的回归测试）；ci-cost.md、tools.md 去掉和别处重复的段落；maintenance.md 的改法改成私人仓流程并写怎么测脚本
+  - 2026-11-30（Cirra 棋枰）：加 `references/private-public-mirror.md`（私有开发仓库 + 公开镜像：私有只留 `DEV`、公开 `main`/`DEV` 两条线和 `/dev/` 预览、同步脚本、看得见的改动先进 `DEV` 标「（待看）」再验收）；`references/pitfalls.md` 加第 21、22 条。
+  - 2026-11-29（Cirra）：`references/pitfalls.md` 加第 20 条：并行子代理共用一个仓库、一个临时文件夹时互相带走暂存、覆盖脚本。
+  - 2026-11-29（Cirra 棋枰）：`references/local-and-cloud.md` 第 9 节加「云端会话发版：分支推得上去，标签、Release 不一定」（只做得了前半截的发布别推、把本机步骤交给用户）

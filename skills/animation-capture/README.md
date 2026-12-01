@@ -12,7 +12,10 @@
 |---|---|
 | `scripts/record.mjs` | 起无头 Chrome，注入假时钟，录多个变体。页面不用改；默认用显卡渲染 |
 | `scripts/clock-shim.js` | 接管 `performance.now`、`Date.now`、rAF、定时器、`Math.random`，以及 CSS 和 WAAPI 动画 |
-| `scripts/make_gif.py` | 把几个变体并排，加上标签，所有帧共用一个调色板，同时出一张逐帧对照图 |
+| `scripts/make_gif.py` | 把几个变体并排，加上标签，所有帧共用一个调色板（从均匀取的最多 8 帧算），同时出一张逐帧对照图 |
+| `scripts/test_make_gif.py` | `make_gif.py` 的回归测试，不用参数，最后一行是 PASS |
+| `scripts/diff_frames.py` | 逐帧比两组帧：同一变体录两次是否全同，两个变体第 0 帧是否对齐，列出不同像素的范围 |
+| `scripts/trace_stats.py` | hook 录的 `trace.json` 逐列统计（min / max / 首帧 / 末帧），几个变体并排，`--expect` 不满足时退出码 1 |
 | `references/hook.md` | 一边录画面一边读每帧数值（骨头角度、位置）的做法 |
 | `references/fake-clock-pitfalls.md` | 假时钟下页面卡死、等不到、截到过渡一半的坑（也适用于 Playwright `page.clock`） |
 | `evals/` | 2 个测试用例：网页缓动曲线对比、canvas 弹球挤压变形 |

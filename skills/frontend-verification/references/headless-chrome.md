@@ -61,6 +61,8 @@ node $S/shot.mjs out.png 1440x900 URL --pre "localStorage.setItem('lang','en')" 
 6. **自己拼 `chrome --headless --screenshot=` 时写绝对路径。** 相对路径会静默失败：退出码 0，文件没生成，只在 stderr 报 cannot find path。每次给一个临时 `--user-data-dir`，设超时并重试一次（偶尔卡住不退出，约 15 次 1 次）；清理临时目录时容忍出错（Python `ignore_cleanup_errors=True`），Chrome 子进程可能还占着。
 7. **叠层改了布局高度，要逼页面重排。** 只在 `resize` 时重算的布局（按剩余空间算画布大小），截图脚本注入叠层改了某一行高度后不会自己重排。截前把视口高度来回改 1 像素；重排会整页重画、冲掉叠层改过的东西，所以重排之后再摆一次叠层，再截。
 8. Chrome 路径脚本会自己找：环境变量 `CHROME`，Windows（Git Bash）的 `Program Files`、`Program Files (x86)`、`%LOCALAPPDATA%`，macOS 的 `/Applications/…`，Linux 的 `google-chrome`、`chromium` 等，找不到时退到 Edge。找不到就用 `--chrome PATH`。
+9. **项目自己写的截图脚本也要保证关浏览器。** 几个会话一起截图时，中途超时或报错的脚本会把无头 Chromium 留在后台。动画页的 rAF 一直跑，Windows 上 WebGL 又走软件渲染，CPU 会被占满。本 skill 的 `shot.mjs` 已经在 `finally` 和 Ctrl+C 时收尾；项目里用 Playwright 另写的（要注入假宿主的），收成一个公共的 `withBrowser`：`try/finally` 关浏览器，整体超时后强关，SIGINT、SIGTERM、未捕获异常也走同一个清理；它自己起的 dev server 连进程树一起杀（Windows `taskkill /T /F`，别的系统 `detached` 加负 pid）。再把项目的截图配方改成只许用它。lessons：`frontend-verification.md`「几个会话都在截图时 CPU 被无头 Chromium 占满」。
+10. **假宿主（假 Tauri、假 IPC）对不认识的命令别静默回 null。** 页面会在很远的地方炸（`Cannot read properties of null (reading 'map')`），截图证据就带着台子造的错。做法：对名单外的命令打警告，截图脚本把这行警告当页面出错报出来；再加一个测试，把源码里调用的命令名和假宿主的名单对一遍。页面出错是零次的截图才算证据。
 
 ## 无头 Chrome 的几个坑（都在 Chrome 157 / Windows 11 上实测过）
 
