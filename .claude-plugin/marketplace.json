@@ -4,19 +4,18 @@
     "name": "RedCarpG"
   },
   "metadata": {
-    "description": "Field-tested agent skills from real projects: frontend verification and animation capture, immersive cultural UI, Live2D / VRM avatars, Mandarin TTS, Tauri + sidecar desktop apps, LLM tool safety, multi-session AI development workflow, and Chinese metaphysics chart reading. Every rule was measured or hit in a shipped project.",
-    "version": "0.2.0"
+    "description": "Field-tested agent skills from real projects: frontend verification and animation capture, Live2D / VRM avatars, Mandarin TTS, Tauri + sidecar desktop apps, LLM tool safety, multi-session AI development workflow, and Chinese metaphysics chart reading. Every rule was measured or hit in a shipped project.",
+    "version": "0.3.0"
   },
   "plugins": [
     {
       "name": "frontend-skills",
-      "description": "Verify UI changes with evidence (screenshots across viewports, dark mode, print), record frame-exact before/after animation GIFs, and build immersive East-Asian classical pages.",
+      "description": "Verify UI changes with evidence (screenshots across viewports, dark mode, print, automated layout checks) and record frame-exact before/after animation GIFs.",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/frontend-verification",
-        "./skills/animation-capture",
-        "./skills/immersive-cultural-ui"
+        "./skills/ui-verification",
+        "./skills/anim-capture"
       ]
     },
     {
@@ -25,8 +24,8 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/live2d-vrm-animation",
-        "./skills/vrm-model-conversion"
+        "./skills/anim-live2d-vrm",
+        "./skills/anim-vrm-convert"
       ]
     },
     {
@@ -35,9 +34,9 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/ai-assistant-tool-safety",
-        "./skills/chinese-tts",
-        "./skills/tauri-sidecar-desktop"
+        "./skills/ai-tool-safety",
+        "./skills/audio-tts-zh",
+        "./skills/dev-tauri-sidecar"
       ]
     },
     {
@@ -55,7 +54,7 @@
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/multi-session-dev"
+        "./skills/dev-multi-session"
       ]
     }
   ]
