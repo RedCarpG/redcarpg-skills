@@ -13,7 +13,7 @@ This directory holds *distribution metadata and a runtime guard*, not a second c
 
 ```bash
 node scripts/package.mjs --chatgpt
-node scripts/package.mjs --chatgpt multi-session-dev immersive-cultural-ui
+node scripts/package.mjs --chatgpt dev-multi-session ai-tool-safety
 ```
 
 The output is `dist/redcarpg-chat-skills-<plugin-version>.zip`. It includes only marked Skills, canonical `SKILL.md` with an injected ChatGPT runtime guard, `references/`, `assets/`, and the plugin manifest. It omits runnable `scripts/`, evaluation cases, per-skill READMEs and manifests. The canonical source is not edited. The existing `node scripts/package.mjs` command still builds individual ZIPs as before.
