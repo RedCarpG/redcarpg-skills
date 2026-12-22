@@ -19,4 +19,4 @@
 
 ## 套用过的仓库
 
-- ArtLoom（RedCarpG/artloom-style-recipes，2026-12-02）：`main` 只许 squash，必需检查是三个 CI 作业名；第二份带 `gh-pages`。Pages 发布用 `force: false` 推，套上禁止强推后重跑成功；PR 预览（rossjrw/pr-preview-action v1）也推得上去（PR #12 验证）。
+- ArtLoom（2026-12-02）：两份都套上了；带 Pages 发布和 PR 预览的仓库，`gh-pages` 只套第二份，发布和预览照常推得上去（发布动作不能用强推）。

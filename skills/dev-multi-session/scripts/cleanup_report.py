@@ -67,8 +67,8 @@ def content_in(repo, ref, base):
         return tree.splitlines()[0] == out(repo, "rev-parse", f"{base}^{{tree}}")
     if code == 1:  # 有冲突，肯定有 base 没有的东西
         return False
-    # 老版本 git 没有 --write-tree：退回 git cherry（squash 多个提交时会误报「没合入」）
-    return not any(l.startswith("+") for l in out(repo, "cherry", base, ref).splitlines())
+    # 老版本 git 没有 --write-tree，或命令出错：只认祖先关系（squash 过的会算「没合入」，宁可少删）
+    return ok(repo, "merge-base", "--is-ancestor", ref, base)
 
 
 def info(repo, ref):
@@ -129,13 +129,13 @@ def scan(repo, args):
 
     # PR
     slug = slug_of(repo)
-    open_prs, pr_by_head = [], {}
+    pr_by_head, prs_known = {}, False
     if slug:
         data, err = gh_json(f"repos/{slug}/pulls?state=open&per_page=100")
         if data is None:
             r["notes"].append(f"开着的 PR 没查到（{err[0]}），去 GitHub 上看一眼")
         else:
-            open_prs = data
+            prs_known = True
             for p in data:
                 pr_by_head[p["head"]["ref"]] = p
                 draft = "草稿，" if p.get("draft") else ""
@@ -160,7 +160,12 @@ def scan(repo, args):
         if b in pr_by_head:
             continue  # 已在「进行中」的 PR 里
         if content_in(repo, ref, obase):
-            r["confirm"].append(f"远端分支 {tag}：内容已全在 `{base}`，没有开着的 PR")
+            if prs_known:
+                r["confirm"].append(f"远端分支 {tag}：内容已全在 `{base}`，没有开着的 PR")
+            elif slug:
+                r["blocked"].append(f"远端分支 {tag}：内容已全在 `{base}`，但 PR 没查到，先确认没有开着的 PR 再删")
+            else:
+                r["confirm"].append(f"远端分支 {tag}：内容已全在 `{base}`（不是 GitHub 仓库，PR 没查）")
         elif days_ago(ts) <= args.active_days:
             r["doing"].append(f"远端分支 {tag}：有 `{base}` 没有的提交，{args.active_days} 天内动过，可能有会话在做")
         else:
@@ -176,6 +181,8 @@ def scan(repo, args):
             cur = {}
         elif line.startswith("worktree "):
             cur["path"] = line[9:]
+        elif line.startswith("HEAD "):
+            cur["head"] = line[5:]
         elif line.startswith("branch "):
             cur["branch"] = line[7:].replace("refs/heads/", "")
     for i, w in enumerate(wts):
@@ -183,6 +190,9 @@ def scan(repo, args):
             wt_by_branch[w["branch"]] = w
         dirty = [l for l in out(w["path"], "status", "--porcelain").splitlines() if l.strip()] if Path(w["path"]).exists() else []
         label = "主检出" if i == 0 else f"worktree `{Path(w['path']).name}`"
+        if not w.get("branch") and w.get("head") and not out(repo, "for-each-ref", "--contains", w["head"], "--count=1") \
+                and not content_in(repo, w["head"], obase):
+            r["blocked"].append(f"{label}（分离 HEAD @ {w['head'][:7]}）：有不在任何分支上的提交，先开个分支留住")
         if dirty:
             line = f"{label}（分支 `{w.get('branch', '分离')}`）有 {len(dirty)} 个没提交的改动"
             (r["blocked"] if i == 0 else r["doing"]).append(line + ("：主检出不该留改动，先问是谁留下的" if i == 0 else "：可能有会话在用，别动"))
@@ -191,6 +201,9 @@ def scan(repo, args):
     apply_done = []
     for b in out(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads").splitlines():
         if b == base:
+            ahead = out(repo, "rev-list", "--count", f"{obase}..{b}")
+            if ahead and ahead != "0":
+                r["blocked"].append(f"本地 `{b}`：比 `{obase}` 多 {ahead} 个没推的提交")
             continue
         sha, ts, subject = info(repo, b)
         tag = f"`{b}` @ {sha}（{when(ts)}）"
@@ -202,6 +215,8 @@ def scan(repo, args):
             elif args.apply:
                 if ok(repo, "branch", "-D", b):
                     apply_done.append(f"删了本地分支 {tag}（内容已在 `{base}`；找回：`git branch {b} {sha}`）")
+                else:
+                    r["blocked"].append(f"本地分支 {tag}：内容已在 `{base}`，但没删成，手动看一下")
             else:
                 r["blocked"].append(f"本地分支 {tag}：内容已在 `{base}`，可以删（加 --apply 自动删，能找回）")
             continue

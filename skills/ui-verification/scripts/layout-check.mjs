@@ -186,7 +186,7 @@ function findChrome() {
   return c.find((p) => existsSync(p)) || die('找不到 Chrome 或 Edge：装一个，或者用 --chrome <路径> / 环境变量 CHROME 指给它');
 }
 
-// ── 装进页面的：记 canvas 上画的字（照 cirra-plugins-kit 的 playcheck）、页面报错
+// ── 装进页面的：记 canvas 上画的字、页面报错
 function instrument() {
   if (window.__lc) return;
   const pc = (window.__lc = { errors: [], texts: new WeakMap(), canvases: new Set() });
@@ -292,7 +292,7 @@ function instrument() {
 }
 
 // ── 在页面里量（整个函数原样送进页面：不引外面的东西）
-//   排版五类照棋枰 test/screens/overlap.mjs 的 scanLayout；字号、canvas 字、对比度要的字表照 playcheck；可点区域是新加的。
+//   排版五类来自棋枰的界面测试；字号、canvas 字、对比度要的字表来自 Cirra 的插件检查；可点区域是新加的。
 function scan(o) {
   const KINDS = ['empty', 'text', 'spill', 'cut', 'squeezed', 'off', 'under', 'small', 'low', 'target', 'error', 'nonfinite'];
   const allIgnore = [], kindIgnore = {};

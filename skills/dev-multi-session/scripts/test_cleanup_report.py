@@ -95,6 +95,28 @@ def main():
         (w / "dirty.txt").write_text("x", encoding="utf-8")
         r3 = report(w)
         checks.append(("主检出有改动进第 3 栏", has(r3["blocked"], "主检出", "没提交")))
+        (w / "dirty.txt").unlink()
+        # 本地 main 有没推的提交、分离 HEAD 的 worktree 有独有提交 -> 不能清
+        commit(w, "unpushed.txt", "u")
+        sh(w, "git", "worktree", "add", "-q", "--detach", str(d / "wt"), "origin/main")
+        commit(d / "wt", "det.txt", "d")
+        r4 = report(w)
+        checks += [
+            ("本地 main 没推的提交进第 3 栏", has(r4["blocked"], "本地 `main`", "没推")),
+            ("分离 HEAD 的独有提交进第 3 栏", has(r4["blocked"], "分离 HEAD", "不在任何分支")),
+        ]
+        # GitHub 仓库但 PR 查不到 -> 不进「等你确认删」
+        sh(w, "git", "remote", "set-url", "origin", "https://github.com/example-none/none.git")
+        old_path = os.environ["PATH"]
+        fake = d / "bin"
+        fake.mkdir()
+        for n in ("gh", "gh.cmd"):
+            (fake / n).write_text("@exit /b 1\n" if n.endswith("cmd") else "#!/bin/sh\necho 502 >&2\nexit 1\n", encoding="utf-8")
+            (fake / n).chmod(0o755)
+        os.environ["PATH"] = str(fake) + os.pathsep + old_path
+        r5 = report(w)
+        os.environ["PATH"] = old_path
+        checks.append(("PR 没查到时已合入的远端分支不进第 4 栏", not r5["confirm"] and has(r5["blocked"], "`squashed`", "PR 没查到")))
         md = subprocess.run([sys.executable, str(SCRIPT), str(w)], capture_output=True, text=True, encoding="utf-8").stdout
         checks.append(("Markdown 四栏都在", all(t in md for t in ("1. 已完成", "2. 进行中", "3. 不能清", "4. 等你确认删"))))
 

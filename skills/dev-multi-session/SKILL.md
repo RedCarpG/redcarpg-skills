@@ -64,6 +64,7 @@ description: 用多个 AI 编码会话并行开发时的分工和交接：管理
 - **没公开的 skill：** 正文里提到的 `dev-result-page`、`dev-autopilot` 是作者自用、还没公开的，没装就跳过那一句，不影响别的步骤。「素材仓」是单独放截图和 GIF 的仓库，没有就放项目外的文件夹。
 - **怎么改：** 正文保持和工具无关（工具相关写进 `references/tools.md`，项目专属写进项目档案）；改了做法同步 `multi-session-pr-workflow` 经验；改了 `scripts/` 按 `references/maintenance.md` 测；版本号由维护会话发版时升；下面加一行更新记录。
 - **更新记录：**（更早的记录见 `references/maintenance.md`）
+  - 2026-12-22（Redcarpg Skills，发版审查）：`cleanup_report.py` 修四处：PR 查不到时不再写「没有开着的 PR」、报出本地集成分支没推的提交和分离 HEAD 的独有提交、老版本 git 上不误判「已合入」、删不成会写出来；测试加三条。
   - 2026-12-22 · 发 2.0.0，按 skill 命名规范改名（只改名，旧 tag 留着） · 改名 `multi-session-dev` → `dev-multi-session`
   - 2026-12-22（Redcarpg Skills，用户问能不能自动验收又不浪费 token）：加 `references/acceptance.md`（每条标准归脚本、AI 还是用户，按改动大小派看代码或不看代码的验收员，隔离、花费上限，附 Ledgerloom 试跑数据）；`templates.md` 加两种验收员的提示词，简报「验收」一行加归属；`dispatch.md` §6 指过去。整套标「未验证」。
   - 2026-12-20 · Redcarpg Skills 项目 · 入口会话（claude.ai 项目聊天）通过插件只拿到说明文字、没有仓库，跑不了脚本：`cleanup.md` 第一步和本文路由表加一句「开线程去跑、把结果带回，不要凭印象写」（用户同意）。
